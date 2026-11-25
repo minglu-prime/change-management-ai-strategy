@@ -1,0 +1,9 @@
+# Course material: copyrighted, large; stays local only
+lectures/
+*.zip
+HSBI_DTE_CM_*.pdf
+
+# Build intermediates (handout.pdf and the .pptx are committed for teammates without Python)
+handout.html
+__pycache__/
+.ruff_cache/
