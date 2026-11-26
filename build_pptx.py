@@ -8,7 +8,7 @@ from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
 from pptx.oxml.ns import qn
-from pptx.util import Emu, Inches, Pt
+from pptx.util import Inches, Pt
 
 import deck
 
@@ -18,6 +18,11 @@ OUT = HERE / "HSBI_CM_Topic2_AI_Integration.pptx"
 # PM-Agent's own colours (README badges) so slides and screenshots match.
 GREEN, GREEN_T, AMBER, AMBER_T = "23654C", "E3EFE9", "9C5B22", "F6EBDD"
 INK, MUTED, LINE, WHITE, PALE = "1F2A27", "5B6B66", "C9D6D0", "FFFFFF", "D7E6DF"
+# Meaning colours, same on every slide: problem red, solution green, open question blue.
+RED, RED_T, BLUE, BLUE_T = "B42318", "FBE9E7", "1F5AA6", "E6EEF8"
+HL = {"!": (RED, "FFB4A9"), "+": (GREEN, "B8EBCF"), "?": (BLUE, "BFD6FF")}  # (on light, on dark)
+BAR = {"P": ("PROBLEM", RED, RED_T), "S": ("SOLUTION", GREEN, GREEN_T), "Q": ("OPEN", BLUE, BLUE_T)}
+MARK = re.compile(r"\{([!+?])(.+?)\}")
 HEAD, BODY = "Cambria", "Calibri"
 W, H, M = 13.333, 7.5, 0.6
 CW = W - 2 * M  # content width
@@ -27,6 +32,15 @@ MAIN = len(deck.SLIDES)
 
 def rgb(h):
     return RGBColor.from_string(h)
+
+
+def marks(t):
+    """Split 'a {!b} c' into [('a ', None), ('b', '!'), (' c', None)]."""
+    out, i = [], 0
+    for m in MARK.finditer(t):
+        out += [(t[i:m.start()], None), (m.group(2), m.group(1))]
+        i = m.end()
+    return [x for x in out + [(t[i:], None)] if x[0]]
 
 
 def box(s, x, y, w, h, fill=None, line=None, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.06):
@@ -65,15 +79,19 @@ def text(s, x, y, w, h, paras, size=14, color=INK, bold=False, font=BODY, align=
         para.alignment = align
         para.space_after = Pt(space)
         runs = p if isinstance(p, list) else [(p, {})]
-        for t, o in runs:
-            r = para.add_run()
-            r.text = t
-            f = r.font
-            f.name = o.get("font", font)
-            f.size = Pt(o.get("size", size))
-            f.bold = o.get("bold", bold)
-            f.italic = o.get("italic", italic)
-            f.color.rgb = rgb(o.get("color", color))
+        for t0, o0 in runs:
+            for t, k in marks(t0):
+                o = dict(o0)
+                if k:  # highlighted phrase: bold, meaning colour (lighter on dark boxes)
+                    o.update(bold=True, color=HL[k][o0.get("color", color) in (WHITE, PALE)])
+                r = para.add_run()
+                r.text = t
+                f = r.font
+                f.name = o.get("font", font)
+                f.size = Pt(o.get("size", size))
+                f.bold = o.get("bold", bold)
+                f.italic = o.get("italic", italic)
+                f.color.rgb = rgb(o.get("color", color))
     return sh
 
 
@@ -131,21 +149,42 @@ def table(s, x, y, w, head, rows, widths, size=14, row_h=0.55, head_fill=GREEN, 
             tf = cell.text_frame
             tf.word_wrap = True
             p = tf.paragraphs[0]
-            run = p.add_run()
-            run.text = str(val)
-            run.font.name = BODY
-            run.font.size = Pt(size if r else size - 1)
-            run.font.bold = r == 0 or c == 0
-            run.font.color.rgb = rgb(WHITE if r == 0 else INK)
+            base = WHITE if r == 0 or fill == GREEN else INK
+            for seg, k in marks(str(val)) or [("", None)]:  # empty cell still gets one run
+                run = p.add_run()
+                run.text = seg
+                run.font.name = BODY
+                run.font.size = Pt(size if r else size - 1)
+                run.font.bold = r == 0 or c == 0 or bool(k)
+                run.font.color.rgb = rgb(HL[k][base == WHITE] if k else base)
     return t
 
 
+def takeaway(s, bar, y=0.86, h=0.42):
+    """One line per slide that names the problem and the answer, colour-coded."""
+    gap = 0.15
+    w = (CW - gap * (len(bar) - 1)) / len(bar)
+    for i, (k, t) in enumerate(bar):
+        label, col, tint = BAR[k]
+        x = M + i * (w + gap)
+        box(s, x, y, w, h, fill=tint)
+        pill = box(s, x, y, 1.15, h, fill=col)
+        text(s, 0, 0, 0, 0, [label], size=12, color=WHITE, bold=True, shape=pill, align=PP_ALIGN.CENTER,
+             anchor=MSO_ANCHOR.MIDDLE, space=0)
+        text(s, x + 1.28, y, w - 1.35, h, [t], size=15, color=col, bold=True, anchor=MSO_ANCHOR.MIDDLE, space=0)
+
+
+def footer(s, sl, n, color=MUTED):
+    text(s, W - M - 2.0, 6.98, 2.0, 0.4, [f"{deck.TEAM[sl['speaker'] - 1]} · {n}/{MAIN}"], size=10, color=color,
+         align=PP_ALIGN.RIGHT)
+
+
 def frame(s, sl, n):
-    text(s, M, 0.35, CW, 0.85, [sl["title"]], size=32, color=GREEN, bold=True, font=HEAD, anchor=MSO_ANCHOR.MIDDLE)
+    text(s, M, 0.2, CW, 0.62, [sl["title"]], size=30, color=GREEN, bold=True, font=HEAD, anchor=MSO_ANCHOR.MIDDLE)
+    takeaway(s, sl["bar"])
     if sl.get("sources"):
         text(s, M, 6.98, CW - 2.2, 0.4, ["Sources: " + sl["sources"]], size=10, color=MUTED)
-    text(s, W - M - 2.0, 6.98, 2.0, 0.4, [f"Speaker {sl['speaker']} · {n}/{MAIN}"], size=10, color=MUTED,
-         align=PP_ALIGN.RIGHT)
+    footer(s, sl, n)
 
 
 # ---------------------------------------------------------------- slide kinds
@@ -159,8 +198,11 @@ def k_title(s, sl):
         x = 0.9 + i * 3.4
         circle(s, x, 4.15, 0.6, label, fill=WHITE, color=GREEN, size=18)
         text(s, x + 0.75, 4.15, 2.5, 0.6, [sub], size=18, color=WHITE, bold=True, anchor=MSO_ANCHOR.MIDDLE)
-    text(s, 0.9, 5.55, 11.5, 0.4, [sl["meta"]], size=14, color=PALE)
-    text(s, 0.9, 5.95, 11.5, 0.4, ["  ·  ".join(deck.TEAM)], size=14, color=WHITE, bold=True)
+    text(s, 0.9, 4.95, 11.5, 0.65, [[("Research question: ", {"bold": True, "color": WHITE}), (sl["question"], {})],
+                                    [("Method: ", {"bold": True, "color": WHITE}), (sl["method"], {})]],
+         size=13, color=PALE, space=2)
+    text(s, 0.9, 5.75, 11.5, 0.4, [sl["meta"]], size=14, color=PALE)
+    text(s, 0.9, 6.15, 11.5, 0.4, ["  ·  ".join(deck.TEAM)], size=16, color=WHITE, bold=True)
 
 
 def k_need(s, sl):
@@ -174,10 +216,10 @@ def k_need(s, sl):
         sh.text_frame.margin_top = Inches(0.18)
     x = M + 2 * tw + 0.2 + 0.5
     w = W - M - x
-    for j, ((h, b), fill, col, sub) in enumerate([(sl["chosen"], GREEN, WHITE, PALE), (sl["rejected"], AMBER_T, INK, INK)]):
+    for j, ((h, b), fill, col, sub) in enumerate([(sl["chosen"], GREEN, WHITE, PALE), (sl["rejected"], RED_T, INK, INK)]):
         y = TOP + 0.55 + j * (th + 0.2)
         sh = box(s, x, y, w, th, fill=fill)
-        text(s, 0, 0, 0, 0, [[(h, {"bold": True, "size": 20, "font": HEAD, "color": col if j == 0 else AMBER})], b],
+        text(s, 0, 0, 0, 0, [[(h, {"bold": True, "size": 20, "font": HEAD, "color": col if j == 0 else RED})], b],
              size=16, color=sub, shape=sh, space=10)
         sh.text_frame.margin_left = sh.text_frame.margin_right = Inches(0.25)
         sh.text_frame.margin_top = Inches(0.2)
@@ -195,8 +237,8 @@ def k_flow(s, sl):
             arrow(s, x + cw - 0.05, TOP + 0.8, x + cw + gap + 0.05, TOP + 0.8)
         text(s, x + 0.2, TOP + 1.25, cw - 0.4, 0.75, [h], size=18, color=GREEN, bold=True, font=HEAD)
         text(s, x + 0.2, TOP + 2.0, cw - 0.4, 1.2, [desc], size=14)
-        p = box(s, x + 0.15, TOP + 3.2, cw - 0.3, 0.95, fill=AMBER_T)
-        text(s, 0, 0, 0, 0, [[("Pain: ", {"bold": True, "color": AMBER}), (pain, {})]], size=14, shape=p,
+        p = box(s, x + 0.15, TOP + 3.2, cw - 0.3, 0.95, fill=RED_T)
+        text(s, 0, 0, 0, 0, [[("Pain: ", {"bold": True, "color": RED}), (pain, {})]], size=14, shape=p,
              anchor=MSO_ANCHOR.MIDDLE, space=0)
         a = box(s, x + 0.15, TOP + 4.22, cw - 0.3, 0.95, fill=WHITE)
         text(s, 0, 0, 0, 0, [[("AI can help: ", {"bold": True, "color": GREEN}), (ai, {})]], size=14, shape=a,
@@ -213,7 +255,9 @@ def k_tobe(s, sl):
              anchor=MSO_ANCHOR.MIDDLE)
         sh.text_frame.margin_left = Inches(0.2)
         if i < 2:
-            arrow(s, x + rw + 0.05, TOP + 0.5, x + rw + 0.45, TOP + 0.5)
+            arrow(s, x + rw + 0.05, TOP + 0.33, x + rw + 0.45, TOP + 0.33)
+        if i == 0:  # the loop: Python sends rule errors back to the agent
+            arrow(s, x + rw + 0.45, TOP + 0.7, x + rw + 0.05, TOP + 0.7, color=RED)
     tw = 6.0
     text(s, M, TOP + 1.25, tw, 0.4, ["One real planning run of our prototype"], size=15, color=MUTED, bold=True)
     table(s, M, TOP + 1.7, tw, sl["table_head"], sl["table"], [0.8, 2.7, 2.5], size=14, row_h=0.62)
@@ -224,8 +268,8 @@ def k_tobe(s, sl):
 
 def k_swot(s, sl):
     qw, qh = (CW - 0.25) / 2, 2.55
-    spec = [("S", "Strengths", GREEN_T, GREEN), ("W", "Weaknesses", AMBER_T, AMBER),
-            ("O", "Opportunities", GREEN_T, GREEN), ("T", "Threats", AMBER_T, AMBER)]
+    spec = [("S", "Strengths", GREEN_T, GREEN), ("W", "Weaknesses", RED_T, RED),
+            ("O", "Opportunities", GREEN_T, GREEN), ("T", "Threats", RED_T, RED)]
     for i, (k, label, fill, col) in enumerate(spec):
         x, y = M + (i % 2) * (qw + 0.25), TOP + (i // 2) * (qh + 0.2)
         box(s, x, y, qw, qh, fill=fill)
@@ -253,6 +297,32 @@ def k_stakeholders(s, sl):
     text(s, gx, gy + 2 * qh + 0.17, CW - 0.55, 0.3, ["Interest →"], size=13, color=MUTED, bold=True, align=PP_ALIGN.RIGHT)
 
 
+def k_resist(s, sl):
+    """Each source of resistance (red) -> Lauer starting point -> our response (green)."""
+    lw, cw, gap = 4.9, 2.0, 0.35
+    rw = CW - lw - cw - 2 * gap
+    cx, rx = M + lw + gap, M + lw + cw + 2 * gap
+    for x, w, t, col in [(M, lw, "Source of resistance and evidence", RED), (cx, cw, "Starting point", MUTED),
+                         (rx, rw, "Our response", GREEN)]:
+        text(s, x, TOP, w, 0.35, [t], size=14, color=col, bold=True, align=PP_ALIGN.CENTER if w == cw else PP_ALIGN.LEFT)
+    n = len(sl["rows"])
+    rh = (BOTTOM - TOP - 0.45 - 0.1 * (n - 1)) / n
+    for i, (src, start, ev, resp) in enumerate(sl["rows"]):
+        y = TOP + 0.45 + i * (rh + 0.1)
+        a = box(s, M, y, lw, rh, fill=RED_T)
+        text(s, 0, 0, 0, 0, [[(src, {"bold": True, "color": RED, "size": 16})], [(ev, {"size": 12, "color": MUTED})]],
+             shape=a, anchor=MSO_ANCHOR.MIDDLE, space=1)
+        a.text_frame.margin_left = Inches(0.18)
+        chip = box(s, cx, y + rh / 2 - 0.28, cw, 0.56, fill=WHITE, line=LINE)
+        text(s, 0, 0, 0, 0, [start], size=12, color=INK, shape=chip, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE,
+             space=0)
+        arrow(s, M + lw + 0.03, y + rh / 2, cx - 0.03, y + rh / 2)
+        arrow(s, cx + cw + 0.03, y + rh / 2, rx - 0.03, y + rh / 2, color=GREEN)
+        b = box(s, rx, y, rw, rh, fill=GREEN_T)
+        text(s, 0, 0, 0, 0, [resp], size=15, color=INK, shape=b, anchor=MSO_ANCHOR.MIDDLE, space=0)
+        b.text_frame.margin_left = Inches(0.18)
+
+
 def k_table(s, sl):
     y = TOP
     if sl.get("lead"):
@@ -278,8 +348,8 @@ def k_curve(s, sl):
     n = len(sl["phases"])
     cw = (CW - 0.25 * (n - 1)) / n
     xs = [M + i * (cw + 0.25) + cw / 2 for i in range(n)]
-    ys = [1.75, 3.35, 2.55, 1.6]  # morale: shock, rejection (low), insight, integration (high)
-    pts = [(M, 1.55)] + list(zip(xs, ys)) + [(W - M, 1.45)]
+    ys = [2.2, 3.8, 3.0, 2.05]  # morale: shock, rejection (low), insight, integration (high)
+    pts = [(M, 2.0)] + list(zip(xs, ys)) + [(W - M, 1.9)]
     curve = catmull(pts)
     fb = s.shapes.build_freeform(Inches(curve[0][0]), Inches(curve[0][1]))
     fb.add_line_segments([(Inches(a), Inches(b)) for a, b in curve[1:]], close=False)
@@ -295,12 +365,12 @@ def k_curve(s, sl):
                       2: (xs[i] - 1.0, ys[i] - 0.7, PP_ALIGN.CENTER), 3: (xs[i] - 2.25, ys[i] - 0.6, PP_ALIGN.RIGHT)}[i]
         text(s, lx, ly, 2.0, 0.45, [name], size=18, color=GREEN, bold=True, font=HEAD, align=al)
         x = M + i * (cw + 0.25)
-        c = box(s, x, 4.3, cw, 2.3, fill=GREEN_T)
-        text(s, 0, 0, 0, 0, [[(quote, {"italic": True, "color": AMBER, "size": 15})],
+        c = box(s, x, 4.65, cw, 2.1, fill=GREEN_T)
+        text(s, 0, 0, 0, 0, [[(quote, {"italic": True, "color": RED, "size": 15})],
                              [("Leadership: ", {"bold": True, "color": GREEN}), (action, {})]], size=14, shape=c, space=10)
         c.text_frame.margin_left = c.text_frame.margin_right = Inches(0.18)
         c.text_frame.margin_top = Inches(0.15)
-    text(s, M, 3.75, 2.5, 0.3, ["Morale over time"], size=11, color=MUTED, italic=True)
+    text(s, M, 4.2, 2.5, 0.3, ["Morale over time"], size=11, color=MUTED, italic=True)
 
 
 def k_success(s, sl):
@@ -341,7 +411,7 @@ def k_qfd(s, sl):
     rows.append(["Importance (weight × relation)", ""] + [str(v) for v in imp])
     rows.append(["Target value", ""] + sl["targets"])
     n = len(sl["reqs"])
-    fills = {(n, c + 2): AMBER_T for c in top3}
+    fills = {(n, c + 2): GREEN for c in top3}  # top 3 = the solution priorities
     t = table(s, M, TOP, CW, head, rows, [2.9, 0.9] + [1.38] * len(sl["params"]), size=14, row_h=0.58, fills=fills)
     for r in range(1, len(rows) + 1):
         for c in range(1, len(head)):
@@ -351,7 +421,7 @@ def k_qfd(s, sl):
                 p.runs[0].font.size = Pt(12)
             if r == n + 1:
                 p.runs[0].font.bold = True
-    text(s, M, 6.45, CW, 0.35, ["● strong (9)    ○ medium (3)    △ weak (1)    highlighted: top 3 by importance"],
+    text(s, M, 6.45, CW, 0.35, ["● strong (9)    ○ medium (3)    △ weak (1)    {+dark green: top 3 by importance}"],
          size=12, color=MUTED)
 
 
@@ -431,23 +501,30 @@ def k_evaluation(s, sl):
     x = M + 2 * bw + gx + 0.45
     w = W - M - x
     table(s, x, TOP, w, sl["head"], sl["rows"], sl["widths"], size=14, row_h=0.66)
-    cap = box(s, x, 6.25, w, 0.5, fill=AMBER_T)
-    text(s, 0, 0, 0, 0, [sl["caption"]], size=14, bold=True, color=AMBER, shape=cap, anchor=MSO_ANCHOR.MIDDLE, space=0)
+    cap = box(s, x, 6.25, w, 0.5, fill=BLUE_T)
+    text(s, 0, 0, 0, 0, [sl["caption"]], size=14, bold=True, color=BLUE, shape=cap, anchor=MSO_ANCHOR.MIDDLE, space=0)
 
 
 def k_conclusion(s, sl):
     s.background.fill.solid()
     s.background.fill.fore_color.rgb = rgb(GREEN)
     text(s, M, 0.35, CW, 0.85, [sl["title"]], size=36, color=WHITE, bold=True, font=HEAD, anchor=MSO_ANCHOR.MIDDLE)
+    lw = 6.9
     for i, (h, b) in enumerate(sl["points"]):
         y = TOP + 0.1 + i * 1.3
         circle(s, M, y, 0.75, str(i + 1), fill=WHITE, color=GREEN, size=20)
-        text(s, M + 1.0, y - 0.05, CW - 1.0, 1.1, [[(h, {"bold": True, "size": 22, "font": HEAD, "color": WHITE})],
+        text(s, M + 1.0, y - 0.05, lw - 1.0, 1.2, [[(h, {"bold": True, "size": 22, "font": HEAD, "color": WHITE})],
                                                      [(b, {"size": 16, "color": PALE})]], space=2)
+    x = M + lw + 0.3
+    card = box(s, x, TOP, W - M - x, 3.75, fill=WHITE)
+    text(s, 0, 0, 0, 0, [[("OPEN QUESTIONS", {"bold": True, "size": 16, "color": BLUE})]] +
+         [[("? ", {"bold": True, "color": BLUE, "size": 15}), (q, {"size": 15})] for q in sl["open"]],
+         shape=card, space=10)
+    card.text_frame.margin_left = card.text_frame.margin_right = Inches(0.25)
+    card.text_frame.margin_top = Inches(0.2)
     text(s, M, 5.4, CW, 0.6, [sl["limits"]], size=13, color=PALE, italic=True)
     text(s, M, 6.05, CW, 0.7, [sl["closing"]], size=28, color=WHITE, bold=True, font=HEAD)
-    text(s, W - M - 2.0, 6.98, 2.0, 0.4, [f"Speaker {sl['speaker']} · {MAIN}/{MAIN}"], size=10, color=PALE,
-         align=PP_ALIGN.RIGHT)
+    footer(s, sl, MAIN, color=PALE)
 
 
 def references(s):
@@ -490,6 +567,20 @@ def check(path):
         assert n <= 650, f"Speaker {sp} over 5 minutes: {n} words"
     for sp in range(1, 5):
         assert sum(1 for sl in deck.SLIDES if sl["speaker"] == sp) == 4, f"Speaker {sp} needs 4 slides"
+    assert len(deck.TEAM) == 4 and not any(t.startswith("Speaker") for t in deck.TEAM), "put the 4 names in deck.TEAM"
+    for sl in deck.SLIDES:
+        if sl["kind"] in ("title", "conclusion"):
+            continue
+        assert sl.get("bar"), f"add bar=[('P', ...), ('S', ...)] to '{sl['title']}'"
+        for k, t in sl["bar"]:
+            assert k in BAR and len(t) <= 50, f"bar too long (max 50 chars, one line): '{t}'"
+    # Highlight markup must never reach the slide as literal braces (typo like '{!x' or '{x}').
+    for i, slide in enumerate(prs.slides, 1):
+        for sh in slide.shapes:
+            frames = [c.text_frame for row in sh.table.rows for c in row.cells] if sh.has_table else \
+                [sh.text_frame] if sh.has_text_frame else []
+            for tf in frames:
+                assert "{" not in tf.text and "}" not in tf.text, f"slide {i}: broken highlight markup in '{tf.text}'"
     # Every author cited on a slide must appear in REFERENCES.
     refs = " ".join(deck.REFERENCES)
     cited = set()
