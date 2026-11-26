@@ -101,6 +101,8 @@ SLIDES = [
             ["4", "Risks added, plan submitted", "Accepted: 3 working days buffer"],
         ],
         caption="One real run on 11 Nov 2026: 4 rounds, 184 s, model claude-opus-5-5. Project and team are fictional.",
+        image="assets/pm-gantt.png",
+        image_caption="The accepted plan: ends 15 Dec, deadline line on the right, critical path below. Screenshot of our prototype; UI text translated from German.",
         sources="Own prototype PM-Agent (IPM module); lecture 2.2.1",
         notes=(
             "Here is the target process. We map it to the two brain hemispheres from lecture 2.2.1. "
@@ -108,7 +110,7 @@ SLIDES = [
             "Python plays the left hemisphere: it computes dates, the critical path and workloads, and checks the rules. "
             "Language models are unreliable at exactly this arithmetic, so in our tool the model never computes a date. "
             "The project manager makes the final decision, looking at a difference between the old and new plan that Python computed. "
-            "The table is one real run of our prototype. The first draft ended eight working days after the deadline. "
+            "The table is one real run of our prototype, and on the right you see the plan it produced. The first draft ended eight working days after the deadline. "
             "Python sent it back with the reason, the agent re-cut and reassigned tasks, and after four rounds and about three minutes "
             "the plan had three days of buffer and no warnings. "
             "This is one run with a fictional project, not a statistic. But it shows the principle that our whole change strategy relies on."
@@ -366,6 +368,8 @@ SLIDES = [
     ),
     dict(
         kind="ethics", speaker=4,
+        image="assets/pm-task.png",
+        image_caption="Why this person, what depends on the task, who else could do it. Screenshot of our prototype; UI text translated from German.",
         title="Ethical and legal considerations",
         cards=[
             ("Data privacy (GDPR)", ["Team data and logs stored locally", "AI calls only to the institution's endpoint", "Consent before every AI call, naming the service", "Impact assessment (DPIA) before the pilot"]),
@@ -381,7 +385,7 @@ SLIDES = [
             "Second, human oversight. Article 14 of the EU AI Act is legally binding only for high-risk systems, which a planning assistant usually is not. "
             "We still use it as a design principle, because legal research argues that a human in front of a screen is not enough against automation bias. "
             "So warnings stay visible and the manager can always reject or edit by hand. "
-            "Third, fairness. In the tool, every assignment explains itself: the reason, the skill level, the buffer and who else could take it over. "
+            "Third, fairness. The screenshot shows how every assignment explains itself: the reason, the skill level, what depends on it and who else could take it over. "
             "And because German works councils co-determine any system that can monitor staff, a works agreement rules out using the data for appraisals."
         ),
     ),
@@ -400,6 +404,8 @@ SLIDES = [
             ["Pulse survey", "Acceptance and trust, monthly, 5 questions", "Drop → adjust communication"],
         ],
         caption="No participant data yet: these KPIs and triggers are planned, not results.",
+        image="assets/pm-forecast.png",
+        image_caption="Forecast in our prototype: a slip leads straight to replanning with the agent. Fictional project, no progress entered. Screenshot of our prototype; UI text translated from German.",
         sources="Control module, lecture 1.3.3 (Kemnitz 2016); KPI set from our IPM study design; thresholds are our proposal",
         notes=(
             "How do we know whether the change works? We use the control module from Kemnitz's transformation model: "
@@ -409,7 +415,8 @@ SLIDES = [
             "The most important is O6: how many errors from the AI draft survive into the final plan. That is automation bias, measured. "
             "If O6 is high, people repeat the critic training. O7 compares felt and measured time. "
             "In the pilots we add earned value: the tool already computes SPI and CPI, and if SPI drops below 0.9, the rest is replanned with the agent. "
-            "A short monthly pulse survey tracks acceptance. "
+            ""
+            "The screenshot shows the forecast loop in our tool: when the deadline is at risk, one click loads the remaining work into replanning with the agent. "
             "To be clear: we have no participant data yet. These are planned measures."
         ),
     ),
