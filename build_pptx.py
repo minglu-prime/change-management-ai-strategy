@@ -2,6 +2,7 @@
 import re
 from pathlib import Path
 
+from PIL import Image
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
@@ -16,7 +17,7 @@ OUT = HERE / "HSBI_CM_Topic2_AI_Integration.pptx"
 
 # PM-Agent's own colours (README badges) so slides and screenshots match.
 GREEN, GREEN_T, AMBER, AMBER_T = "23654C", "E3EFE9", "9C5B22", "F6EBDD"
-INK, MUTED, WHITE, PALE = "1F2A27", "5B6B66", "FFFFFF", "D7E6DF"
+INK, MUTED, LINE, WHITE, PALE = "1F2A27", "5B6B66", "C9D6D0", "FFFFFF", "D7E6DF"
 HEAD, BODY = "Cambria", "Calibri"
 W, H, M = 13.333, 7.5, 0.6
 CW = W - 2 * M  # content width
@@ -95,6 +96,19 @@ def arrow(s, x1, y1, x2, y2, color=MUTED):
     ln = c.line._get_or_add_ln()
     ln.append(ln.makeelement(qn("a:tailEnd"), {"type": "triangle"}))
     return c
+
+
+def picture(s, path, x, y, w, h, caption=None):
+    """Fit an image into the box (top-aligned, centred); caption below. Returns the bottom edge."""
+    iw, ih = Image.open(HERE / path).size
+    scale = min(w / iw, h / ih)
+    pw, ph = iw * scale, ih * scale
+    pic = s.shapes.add_picture(str(HERE / path), Inches(x + (w - pw) / 2), Inches(y), Inches(pw), Inches(ph))
+    pic.line.color.rgb = rgb(LINE)
+    pic.line.width = Pt(0.75)
+    if caption:
+        text(s, x + (w - pw) / 2, y + ph + 0.06, pw, 0.5, [caption], size=10, color=MUTED, italic=True)
+    return y + ph
 
 
 def table(s, x, y, w, head, rows, widths, size=14, row_h=0.55, head_fill=GREEN, fills=None):
@@ -193,16 +207,19 @@ def k_tobe(s, sl):
     rw = (CW - 2 * 0.5) / 3
     for i, (h, sub) in enumerate(sl["roles"]):
         x = M + i * (rw + 0.5)
-        sh = box(s, x, TOP, rw, 1.1, fill=GREEN if i == 2 else GREEN_T)
+        sh = box(s, x, TOP, rw, 1.0, fill=GREEN if i == 2 else GREEN_T)
         text(s, 0, 0, 0, 0, [[(h, {"bold": True, "size": 20, "font": HEAD, "color": WHITE if i == 2 else GREEN})],
                              [(sub, {"size": 14, "color": PALE if i == 2 else INK})]], shape=sh, space=2,
              anchor=MSO_ANCHOR.MIDDLE)
         sh.text_frame.margin_left = Inches(0.2)
         if i < 2:
-            arrow(s, x + rw + 0.05, TOP + 0.55, x + rw + 0.45, TOP + 0.55)
-    text(s, M, TOP + 1.4, CW, 0.4, ["One real planning run of our prototype"], size=16, color=MUTED, bold=True)
-    table(s, M, TOP + 1.85, CW, sl["table_head"], sl["table"], [1.0, 5.6, 5.5], size=16, row_h=0.62)
-    text(s, M, TOP + 5.0, CW, 0.4, [sl["caption"]], size=12, color=MUTED, italic=True)
+            arrow(s, x + rw + 0.05, TOP + 0.5, x + rw + 0.45, TOP + 0.5)
+    tw = 6.0
+    text(s, M, TOP + 1.25, tw, 0.4, ["One real planning run of our prototype"], size=15, color=MUTED, bold=True)
+    table(s, M, TOP + 1.7, tw, sl["table_head"], sl["table"], [0.8, 2.7, 2.5], size=14, row_h=0.62)
+    text(s, M, TOP + 4.95, tw, 0.5, [sl["caption"]], size=11, color=MUTED, italic=True)
+    x = M + tw + 0.35
+    picture(s, sl["image"], x, TOP + 1.25, W - M - x, 4.35, sl["image_caption"])
 
 
 def k_swot(s, sl):
@@ -381,16 +398,18 @@ def k_training(s, sl):
 
 
 def k_ethics(s, sl):
-    n = len(sl["cards"])
-    cw = (CW - 0.3 * (n - 1)) / n
+    lw, gap = 5.6, 0.15
+    ch = (BOTTOM - TOP - 2 * gap) / 3
     for i, (h, items) in enumerate(sl["cards"]):
-        x = M + i * (cw + 0.3)
-        sh = box(s, x, TOP, cw, 5.2, fill=GREEN if i == 1 else GREEN_T)
+        y = TOP + i * (ch + gap)
+        sh = box(s, M, y, lw, ch, fill=GREEN if i == 1 else GREEN_T)
         col = WHITE if i == 1 else INK
-        text(s, 0, 0, 0, 0, [[(h, {"bold": True, "size": 20, "font": HEAD, "color": WHITE if i == 1 else GREEN})]]
-             + bullets(items, size=16, color=col), shape=sh, space=12)
-        sh.text_frame.margin_left = sh.text_frame.margin_right = Inches(0.25)
-        sh.text_frame.margin_top = Inches(0.25)
+        text(s, 0, 0, 0, 0, [[(h, {"bold": True, "size": 16, "font": HEAD, "color": WHITE if i == 1 else GREEN})]]
+             + bullets(items, size=14, color=col), shape=sh, space=1)
+        sh.text_frame.margin_left = sh.text_frame.margin_right = Inches(0.18)
+        sh.text_frame.margin_top = Inches(0.08)
+    x = M + lw + 0.35
+    picture(s, sl["image"], x, TOP, W - M - x, 4.75, sl["image_caption"])
 
 
 def k_evaluation(s, sl):
@@ -408,8 +427,7 @@ def k_evaluation(s, sl):
     arrow(s, x1, y2 + bh / 2, x0 + bw, y2 + bh / 2)
     arrow(s, x0 + bw / 2, y2, x0 + bw / 2, y0 + bh)
     text(s, M, TOP, 2 * bw + gx, 0.4, ["Control module (Kemnitz 2016)"], size=14, color=MUTED, bold=True)
-    text(s, M, y2 + bh + 0.3, 2 * bw + gx, 1.4,
-         ["Two loops: KI-Lab measures how people work with the agent; the pilots measure the projects."], size=14)
+    picture(s, sl["image"], M, y2 + bh + 0.35, 2 * bw + gx, 1.4, sl["image_caption"])
     x = M + 2 * bw + gx + 0.45
     w = W - M - x
     table(s, x, TOP, w, sl["head"], sl["rows"], sl["widths"], size=14, row_h=0.66)

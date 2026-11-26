@@ -7,3 +7,6 @@ HSBI_DTE_CM_*.pdf
 handout.html
 __pycache__/
 .ruff_cache/
+
+# Local preview config
+.claude/

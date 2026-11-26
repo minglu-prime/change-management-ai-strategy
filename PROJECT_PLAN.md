@@ -26,7 +26,7 @@
 ### 1.1 修订说明（25.11.2026，对照讲义和仓库 `origin/main` 核对后）
 - **理论主线收窄**：20 分钟讲不完 15 个框架。主线只用 **Kotter 8 步（指定读物）+ Map of Change / Action Plan Table**；其余框架每个只在最合适的一页出现一次（Lauer→阻力，Jost + QFD→成功因素，Disney→培训，Kemnitz Control→评估）。
 - **184 秒那次运行**（11.11.2026）用的模型是 `claude-opus-5-5`，不是 `gpt-6-sol`；项目和团队（Anna、Ben、Clara）都是虚构的。幻灯片上要写明。
-- **EU AI Act Art. 14 只约束高风险系统**，PM 助手一般不算（L18 的条目原文就是这么写的）。所以写成 "Art. 14 as design principle"，不写 "100 % compliance"。
+- **EU AI Act**：按技能分配任务属于 Annex III 4(b) 所列的"根据个人特征分配任务"，很可能算高风险系统，所以 Art. 14 按**有约束力**处理。这是 26.11 Codex 审查后改的，之前写的"PM 助手一般不算"不成立。不写 "100 % compliance"。
 - **KI-Lab 不是双盲**：同一个人先后做两轮（一轮手动、一轮用 AI），各 25 分钟；只有评分人是盲评。
 - **补一条真实短板**：23.11.2026 用 `gpt-6-sol` 跑了 3 次"遇到缺勤时重新排期"，只有 2 次重新分配了任务，而且这 2 次都没留缓冲（距截止日 0 个工作日）、也缺技能；剩下 1 次照样晚 4 个工作日，Python 也接受了，因为"晚于截止日"只算警告。这正是"PM decides"必须存在的理由。
 - **讲义第 3 章（3.1 Stakeholder、3.2 Ethics、3.3 Opposition & Leadership）和 2.3 Process evaluation 还没发**：第 6–8、14 页先按通用框架写（power/interest grid），26.11 拿到讲义后补引用。
@@ -148,10 +148,10 @@
 * 直接复用 [README.md](file:///D:/claude/KI-gestuetztes-Projektmanagement/README.md#L281-L291)、[teilnahmeinformation.md](file:///D:/claude/KI-gestuetztes-Projektmanagement/03-Experiment/teilnahmeinformation.md) 与 [literaturregister.md](file:///D:/claude/KI-gestuetztes-Projektmanagement/02-Recherche/literaturregister.md#L42)：
   1. **Data Privacy (GDPR / DSGVO)**：
      - **数据最小化与本地隔离**：团队成员档案（`data/`）、运行日志（`logs/`）与实验记录严格保存在本地并加入 `.gitignore`；
-     - **受控机构端点**：仅连接高校/企业内部合规接口（`OPENAI_BASE_URL`），不向公共消费级云端泄露商业机密；
-     - **显式知情同意（Explicit Informed Consent）**：每次调用 AI 前界面强制要求确认所有涉及人员均已同意（明确告知接收方服务名称）。
+     - **受控机构端点**：含团队数据（姓名、技能、周工时、备注）的 prompt 会离开本机，但只发往高校/企业内部接口（`OPENAI_BASE_URL`）。幻灯片上不写"数据不出本地"；
+     - **法律依据**：原型在每次调用前要求确认所有人已同意。但在企业里员工依赖雇主，只靠同意不够稳，所以法律依据写进 works agreement（GDPR Art. 88），上线前做 DPIA（Art. 35）。
   2. **EU AI Act Art. 14 ("Human Oversight") `[L18]` & Laux/Ruschemeier (2025) `[L14]`**：
-     - Art. 14 只强制约束高风险系统，PM 助手一般不算；我们把它当作设计原则主动采用；
+     - 按技能分配任务很可能属于 Annex III 4(b) 的高风险系统，所以 Art. 14 按有约束力处理；
      - Laux/Ruschemeier（L14，目前只读过摘要）认为“单纯放一个人在屏幕前不能防止自动化偏见”；
      - `PM-Agent` 从系统设计上落实 Art. 14(4)(b) 与 (d)：自动高亮约束警告、由 Python 而非大模型生成前后差异对比（Diff），并赋予项目经理随时一键推翻或手动改表（Override/Reject）的权力。
   3. **Fairness, Transparency & Anti-Surveillance（公平性与反监控）**：

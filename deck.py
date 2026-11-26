@@ -47,7 +47,7 @@ SLIDES = [
         sources="Kemnitz 2016; Dell'Acqua et al. 2023; Jain & Wetter 2025*",
         notes=(
             "Why should the company change at all? We used the analysis scheme from lecture 2.1.3 with its four design fields. "
-            "In governance, any AI tool touches GDPR and needs the works council. "
+            "In governance, an AI tool that processes staff data touches GDPR and the works council. "
             "In strategy and risk, the company runs many projects in parallel, deadlines slip and risks show up late. "
             "In performance, a single change request means recalculating the schedule by hand, which takes days. "
             "And for people, experienced PMs spend their time on arithmetic, while juniors lack experience. "
@@ -101,6 +101,8 @@ SLIDES = [
             ["4", "Risks added, plan submitted", "Accepted: 3 working days buffer"],
         ],
         caption="One real run on 11 Nov 2026: 4 rounds, 184 s, model claude-opus-5-5. Project and team are fictional.",
+        image="assets/pm-gantt.png",
+        image_caption="The accepted plan: ends 15 Dec, deadline line on the right, critical path below. Screenshot of our prototype; UI text translated from German.",
         sources="Own prototype PM-Agent (IPM module); lecture 2.2.1",
         notes=(
             "Here is the target process. We map it to the two brain hemispheres from lecture 2.2.1. "
@@ -108,7 +110,7 @@ SLIDES = [
             "Python plays the left hemisphere: it computes dates, the critical path and workloads, and checks the rules. "
             "Language models are unreliable at exactly this arithmetic, so in our tool the model never computes a date. "
             "The project manager makes the final decision, looking at a difference between the old and new plan that Python computed. "
-            "The table is one real run of our prototype. The first draft ended eight working days after the deadline. "
+            "The table is one real run of our prototype, and on the right you see the plan it produced. The first draft ended eight working days after the deadline. "
             "Python sent it back with the reason, the agent re-cut and reassigned tasks, and after four rounds and about three minutes "
             "the plan had three days of buffer and no warnings. "
             "This is one run with a fictional project, not a statistic. But it shows the principle that our whole change strategy relies on."
@@ -120,9 +122,9 @@ SLIDES = [
         title="SWOT: introducing the planning agent",
         S=["Python rejects hard errors before a person sees the plan",
            "The PM sees a computed diff and keeps the final decision",
-           "Data stays local; AI calls go to the institution's own endpoint"],
-        W=["Combined constraints still break LLM plans: feasibility 0.97 falls to 0.18–0.92 [Jain & Wetter 2025*]",
-           "Our own test: replanning around an absence worked in 2 of 3 runs, then without buffer",
+           "Data stored locally; prompts with team data go only to the institution's own endpoint"],
+        W=["Combined constraints still break LLM schedules: score (WAUC) up to 0.97 drops to 0.18–0.92 [Jain & Wetter 2025*]",
+           "Our own test: absence replanned in 2 of 3 runs, with no buffer and weaker skill fit; run 3 ended 4 days late",
            "AI countermeasures are generic and less practical [Nyqvist et al. 2024]"],
         O=["Inside the frontier: 25 % faster, over 40 % higher quality [Dell'Acqua et al. 2023]",
            "Weaker performers gain most: +43 % vs +17 % [Dell'Acqua et al. 2023]",
@@ -133,9 +135,10 @@ SLIDES = [
         sources=STAR + ". Own test: 3 runs with gpt-6-sol, 23 Nov 2026.",
         notes=(
             "Our SWOT focuses on the AI implementation. Every point has a source. "
-            "Strengths are in the design: hard errors never reach a person, the manager decides on a computed diff, and data stays local. "
-            "Weaknesses: language models still break rules when constraints combine. In a 2025 benchmark, feasibility dropped from 0.97 to as low as 0.18. "
-            "We saw this in our own tool: when one team member was absent, the agent redistributed work in only two of three runs. "
+            "Strengths are in the design: hard errors never reach a person, the manager decides on a computed diff, and team data is stored locally and sent only to the institution's endpoint. "
+            "Weaknesses: language models still break rules when constraints combine. In a 2025 benchmark, the scheduling score dropped from up to 0.97 to as low as 0.18. "
+            "We saw this in our own tool: when one team member was absent, the agent redistributed work in only two of three runs, "
+            "and even then without buffer and with a weaker skill fit. "
             "Opportunities: in the Harvard and BCG field experiment, consultants with AI were 25 percent faster with over 40 percent better quality, "
             "and the weaker half gained most. In a blind test, AI risk lists beat experts. "
             "Threats: the same experiment found that on a task outside the model's abilities, people with AI were right less often than people without. "
@@ -157,7 +160,7 @@ SLIDES = [
                 ("IT security", "API keys, endpoint, logs"),
             ]),
             ("Keep informed", "lower power · high interest", [
-                ("Junior PMs", "eager, but more likely to miss AI errors"),
+                ("Junior PMs", "eager; gain most, need practice spotting AI errors"),
                 ("Team members", "fair assignment, no surveillance"),
             ]),
             ("Monitor", "lower power · lower interest", [
@@ -169,10 +172,11 @@ SLIDES = [
             "Who is affected, and how much influence do they have? We placed the stakeholders on a power and interest grid. "
             "Top left are the groups we must manage closely. Senior project managers have the most influence on whether colleagues use the tool, "
             "and they are most likely to see it as a threat to their expertise. "
-            "The works council has a legal right of co-determination for any technical system that can monitor employees, so without it there is no rollout. "
+            "The works council co-determines technical systems that are suitable for monitoring employees. Our tool processes skills and workload per person, "
+            "so without the works council there is no rollout. "
             "The data protection officer cares about personal data, because team names, skills and absences go into the prompts. "
             "The sponsor has power but less day-to-day interest, and often expects automation at the push of a button. "
-            "Junior PMs are keen, but research suggests they gain most and also miss more errors. "
+            "Junior PMs are keen. Research suggests weaker performers gain most from AI; we assume they also need the most practice in spotting its errors. "
             "Team members care about fair assignment and about not being watched. "
             "Customers only see the result: reliable dates."
         ),
@@ -183,7 +187,7 @@ SLIDES = [
         head=["Source", "Starting point (Lauer 2021)", "Evidence", "Our response"],
         widths=[2.2, 2.3, 3.9, 3.7],
         rows=[
-            ["Fear of replacement", "Individual: roles", "PM work shifts from writing plans to reviewing them [Lee et al. 2025]",
+            ["Fear of replacement", "Individual: roles", "Work shifts from doing to checking AI output (survey) [Lee et al. 2025]",
              "Senior PMs define the check rules; the decision stays with the PM"],
             ["Lack of trust", "Culture", "AI countermeasures less specific than experts' [Nyqvist et al. 2024]",
              "Every number is computed by Python and shown as a diff"],
@@ -197,7 +201,7 @@ SLIDES = [
         sources=STAR + ". Stolzenberg & Heberle 2021 (Thesis 2).",
         notes=(
             "Where does resistance come from? We sorted it by Lauer's three starting points: individual, structure and culture. "
-            "Fear of replacement is about roles. Studies describe a shift from writing plans to reviewing and integrating AI drafts. "
+            "Fear of replacement is about roles. A survey of knowledge workers describes a shift from doing the work to checking and integrating AI output. "
             "Our response is to give senior PMs a new role: they define the rules the Python check enforces. "
             "Lack of trust is cultural. Experts rightly notice that AI countermeasures are generic, "
             "so we never ask people to trust the model's numbers; every number comes from Python. "
@@ -267,7 +271,7 @@ SLIDES = [
             ("Fair assignments", 6, [0, 3, 0, 0, 1, 9]),
         ],
         targets=["100 % adopted by a PM", "0 hard errors reach review", "100 % acknowledged", "100 % of PMs before pilot", "DPIA + works agreement", "Reason + alternative per task"],
-        sources="House of quality, lecture 2.2.3 (Benes & Groh 2017). Weights and targets are our proposal.",
+        sources="Simplified house of quality (no roof, no benchmark), lecture 2.2.3 (Benes & Groh 2017). Weights and targets are our proposal.",
         notes=(
             "To turn these needs into concrete design decisions we used Quality Function Deployment from lecture 2.2.3. "
             "Our customers are the employees. Their requirements are on the left, with weights from one to nine. "
@@ -278,6 +282,7 @@ SLIDES = [
             "So these three get the most attention in the rollout: they address control, correctness and automation bias at the same time. "
             "The last row sets measurable targets, for example zero hard errors reaching a human review, "
             "and a works agreement plus a data protection impact assessment before the pilot. "
+            "This is a simplified house of quality: we left out the roof and the competitor benchmark, because there is no comparable tool to benchmark against. "
             "The weights are our proposal; in a real company we would collect them in a workshop with the affected staff."
         ),
     ),
@@ -304,7 +309,7 @@ SLIDES = [
             "agree on the vision, and communicate it. "
             "Months two and three empower people through training and pilots and produce short-term wins. "
             "In month four we keep going and anchor the new way of working in the culture. "
-            "Below is the action plan, built exactly as the map of change in lecture 1.3.2 asks: "
+            "Below is the action plan in the format of the last step of the map of change, lecture 1.3.2: "
             "core topic, goal, priority, end date, effort, dependencies and an owner. "
             "Data and governance come first because everything depends on them. "
             "Training comes before the pilots, and the pilot results decide whether we roll out further. "
@@ -366,23 +371,25 @@ SLIDES = [
     ),
     dict(
         kind="ethics", speaker=4,
+        image="assets/pm-task.png",
+        image_caption="Why this person, what depends on the task, who else could do it. Screenshot of our prototype; UI text translated from German.",
         title="Ethical and legal considerations",
         cards=[
-            ("Data privacy (GDPR)", ["Team data and logs stored locally", "AI calls only to the institution's endpoint", "Consent before every AI call, naming the service", "Impact assessment (DPIA) before the pilot"]),
-            ("Human oversight", ["AI Act Art. 14 as a design principle (binding only for high-risk systems)", "Warnings stay until a person confirms them", "Reject the proposal or edit the plan by hand"]),
+            ("Data privacy (GDPR)", ["Data stored locally; prompts with team data go only to the institution's endpoint", "Legal basis in the works agreement, not consent alone", "Impact assessment (DPIA) before the pilot"]),
+            ("Human oversight", ["Task allocation by skills: likely high-risk (AI Act Annex III 4(b))", "We treat Art. 14 as binding: warnings stay until confirmed", "Reject the proposal or edit the plan by hand"]),
             ("Fairness, no surveillance", ["Reason, skill level and alternative person for every task", "Usage and KI-Lab data never used for appraisals", "Works agreement (BetrVG § 87 (1) no. 6)"]),
         ],
-        sources="EU AI Act Art. 14 (2024); Laux & Ruschemeier 2025*; own prototype PM-Agent. " + STAR,
+        sources="EU AI Act Art. 14, Annex III (2024); GDPR Art. 35, 88; BetrVG § 87; Laux & Ruschemeier 2025*; own prototype PM-Agent. " + STAR,
         notes=(
             "Three ethical and legal topics. First, data privacy. Team names, skills and absences are personal data. "
-            "In our tool they stay on the local machine, AI calls only go to the institution's own endpoint, "
-            "and before every call the user confirms that everyone agreed, with the receiving service named. "
-            "For the company we add a data protection impact assessment before the pilot. "
-            "Second, human oversight. Article 14 of the EU AI Act is legally binding only for high-risk systems, which a planning assistant usually is not. "
-            "We still use it as a design principle, because legal research argues that a human in front of a screen is not enough against automation bias. "
+            "Our tool stores them locally, but the prompts that contain them go to the institution's own AI endpoint, so we disclose that data flow. "
+            "Consent alone is a weak legal basis at work, because employees depend on their employer, "
+            "so the works agreement sets the basis, and a data protection impact assessment comes before the pilot. "
+            "Second, human oversight. The AI Act lists systems that allocate tasks based on personal characteristics as high-risk, and our tool assigns tasks by skill. "
+            "So we treat Article 14 as binding. Legal research adds that a human in front of a screen is not enough against automation bias. "
             "So warnings stay visible and the manager can always reject or edit by hand. "
-            "Third, fairness. In the tool, every assignment explains itself: the reason, the skill level, the buffer and who else could take it over. "
-            "And because German works councils co-determine any system that can monitor staff, a works agreement rules out using the data for appraisals."
+            "Third, fairness. The screenshot shows how every assignment explains itself: the reason, the skill level, what depends on it and who else could take it over. "
+            "And because the works council co-determines systems suitable for monitoring staff, a works agreement rules out using the data for appraisals."
         ),
     ),
     dict(
@@ -400,6 +407,8 @@ SLIDES = [
             ["Pulse survey", "Acceptance and trust, monthly, 5 questions", "Drop → adjust communication"],
         ],
         caption="No participant data yet: these KPIs and triggers are planned, not results.",
+        image="assets/pm-forecast.png",
+        image_caption="Forecast in our prototype: a slip leads straight to replanning with the agent. Fictional project, no progress entered. Screenshot of our prototype; UI text translated from German.",
         sources="Control module, lecture 1.3.3 (Kemnitz 2016); KPI set from our IPM study design; thresholds are our proposal",
         notes=(
             "How do we know whether the change works? We use the control module from Kemnitz's transformation model: "
@@ -409,7 +418,8 @@ SLIDES = [
             "The most important is O6: how many errors from the AI draft survive into the final plan. That is automation bias, measured. "
             "If O6 is high, people repeat the critic training. O7 compares felt and measured time. "
             "In the pilots we add earned value: the tool already computes SPI and CPI, and if SPI drops below 0.9, the rest is replanned with the agent. "
-            "A short monthly pulse survey tracks acceptance. "
+            ""
+            "The screenshot shows the forecast loop in our tool: when the deadline is at risk, one click loads the remaining work into replanning with the agent. "
             "To be clear: we have no participant data yet. These are planned measures."
         ),
     ),
@@ -457,7 +467,8 @@ REFERENCES = [
     "[L15] Watt, A. (2014): Project Management, 2nd ed. BCcampus, CC BY 4.0.",
     "[L16] NASA (2020): NASA Schedule Management Handbook, NASA/SP-2010-3403, Rev. 1.",
     "[L17] Project Management Institute (PMI) (2025): Enabling Project Management Transformation With GenAI.",
-    "[L18] Regulation (EU) 2024/1689 (AI Act), Art. 14 Human oversight.",
+    "[L18] Regulation (EU) 2024/1689 (AI Act), Art. 14 Human oversight; Annex III no. 4(b).",
+    "Regulation (EU) 2016/679 (GDPR), Art. 35 and 88. Betriebsverfassungsgesetz (BetrVG), § 87 (1) no. 6.",
     "Own prototype: PM-Agent and KI-Lab, github.com/minglu-prime/KI-gestuetztes-Projektmanagement (runs of 11 and 23 Nov 2026).",
     STAR + ".",
 ]
