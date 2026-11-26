@@ -5,7 +5,10 @@ Numbers come from the IPM repository (origin/main) and the course lectures;
 see REFERENCES. Speaker notes target ~150 words per slide (5 min per speaker).
 """
 
-TEAM = ["Speaker 1", "Speaker 2", "Speaker 3", "Speaker 4"]  # fill in names once each person agreed
+TEAM = ["Minglu Li", "Fuqiang Zhang", "Zhaoze Yu", "Jie Pan"]  # speaker 1-4 in this order
+
+# Highlight markup for slide text: {!problem} red, {+solution} green, {?open question} blue.
+# bar = the one-line takeaway under each title: ("P"|"S"|"Q", text).
 
 STAR = "* preprint or only the abstract was checked"
 
@@ -17,6 +20,8 @@ SLIDES = [
         subtitle="Rolling out a human-in-the-loop planning agent in a mid-sized engineering company",
         meta="Topic Proposal 2 · Change Management WS 2026/27 · HSBI · 3 December 2026",
         motto="The agent proposes. Python verifies. The project manager decides.",
+        question="How can a company introduce an AI planning agent so that people use it, trust it to the right degree and stay in control?",
+        method="Case study (fictional company, real prototype) · course frameworks · literature register · own test runs",
         notes=(
             "Good afternoon. We chose Topic Proposal 2: designing a change strategy for AI in the workplace. "
             "Our example is a fictional mid-sized engineering company with about fifty people working in projects. "
@@ -33,17 +38,19 @@ SLIDES = [
     dict(
         kind="need", speaker=1,
         title="Why change, and why evolutionary",
+        bar=[("P", "Replanning takes days; autonomous AI is unsafe"),
+             ("S", "Evolution: AI as one checked step, roles stay")],
         need_head="Demand for change (analysis scheme, lecture 2.1.3)",
         need=[
             ("Governance & compliance", "GDPR, works council co-determination, AI transparency"),
-            ("Strategy & risk", "Many parallel projects; deadlines slip, risks are found late"),
-            ("Performance", "Replanning after a change request takes days, not minutes"),
-            ("People & organisation", "PMs spend hours on arithmetic; juniors lack planning experience"),
+            ("Strategy & risk", "Many parallel projects; {!deadlines slip, risks are found late}"),
+            ("Performance", "Replanning after a change request takes {!days, not minutes}"),
+            ("People & organisation", "PMs spend {!hours on arithmetic}; juniors lack planning experience"),
         ],
         chosen=("Evolution (chosen)",
-                "Keep critical-path planning, the change board and the PM role. Add AI as one step inside the existing process."),
+                "Keep critical-path planning, the change board and the PM role. {+Add AI as one step inside the existing process.}"),
         rejected=("Revolution (rejected)",
-                  "Let an autonomous AI plan the projects. Fails outside its 'jagged frontier' and on combined constraints."),
+                  "Let an autonomous AI plan the projects. {!Fails outside its 'jagged frontier' and on combined constraints.}"),
         sources="Kemnitz 2016; Dell'Acqua et al. 2023; Jain & Wetter 2025*",
         notes=(
             "Why should the company change at all? We used the analysis scheme from lecture 2.1.3 with its four design fields. "
@@ -61,6 +68,8 @@ SLIDES = [
     dict(
         kind="flow", speaker=1,
         title="Today: four manual planning steps",
+        bar=[("P", "Every change means replanning by hand"),
+             ("S", "AI drafts in each step; people decide")],
         steps=[
             ("Schedule & dependencies", "PM links work packages in a network and computes the critical path",
              "Recomputed by hand after every change", "Draft work breakdown and sequence"),
@@ -88,17 +97,19 @@ SLIDES = [
     dict(
         kind="tobe", speaker=1,
         title="To-be: agent proposes, Python verifies, PM decides",
+        bar=[("P", "LLMs break rules on dates and capacity"),
+             ("S", "Python checks every draft; the PM decides")],
         roles=[
             ("Agent drafts", "Right hemisphere: divergent, creative drafting"),
-            ("Python checks", "Left hemisphere: rules, dates, arithmetic"),
+            ("Python checks", "Left hemisphere: rules, dates; {!errors go back}"),
             ("PM decides", "Adopts or rejects a computed diff"),
         ],
         table_head=["Round", "Agent", "Python check"],
         table=[
-            ["1", "First draft: 17 tasks, 220 h", "Ends 8 working days after deadline"],
-            ["2", "Tasks re-cut and reassigned: 18 tasks, 214 h", "Still 2 working days late"],
-            ["3", "One dependency changed", "0 errors, 0 warnings"],
-            ["4", "Risks added, plan submitted", "Accepted: 3 working days buffer"],
+            ["1", "First draft: 17 tasks, 220 h", "Ends {!8 working days after deadline}"],
+            ["2", "Tasks re-cut and reassigned: 18 tasks, 214 h", "Still {!2 working days late}"],
+            ["3", "One dependency changed", "{+0 errors, 0 warnings}"],
+            ["4", "Risks added, plan submitted", "Accepted: {+3 working days buffer}"],
         ],
         caption="One real run on 11 Nov 2026: 4 rounds, 184 s, model claude-opus-5-5. Project and team are fictional.",
         image="assets/pm-gantt.png",
@@ -120,18 +131,20 @@ SLIDES = [
     dict(
         kind="swot", speaker=2,
         title="SWOT: introducing the planning agent",
-        S=["Python rejects hard errors before a person sees the plan",
-           "The PM sees a computed diff and keeps the final decision",
+        bar=[("P", "Outside its frontier, AI lowers accuracy"),
+             ("S", "Use AI only with rule checks and trained critics")],
+        S=["{+Python rejects hard errors} before a person sees the plan",
+           "The PM sees a computed diff and {+keeps the final decision}",
            "Data stored locally; prompts with team data go only to the institution's own endpoint"],
-        W=["Combined constraints still break LLM schedules: score (WAUC) up to 0.97 drops to 0.18–0.92 [Jain & Wetter 2025*]",
-           "Our own test: absence replanned in 2 of 3 runs, with no buffer and weaker skill fit; run 3 ended 4 days late",
+        W=["Combined constraints still break LLM schedules: score (WAUC) up to 0.97 drops to {!0.18–0.92} [Jain & Wetter 2025*]",
+           "Our own test: absence replanned in {!only 2 of 3 runs}, with no buffer and weaker skill fit; run 3 ended {!4 days late}",
            "AI countermeasures are generic and less practical [Nyqvist et al. 2024]"],
-        O=["Inside the frontier: 25 % faster, over 40 % higher quality [Dell'Acqua et al. 2023]",
-           "Weaker performers gain most: +43 % vs +17 % [Dell'Acqua et al. 2023]",
-           "AI risk lists scored 8.6 vs 5.7 for experts [Nyqvist et al. 2024]"],
-        T=["Outside the frontier: 60–70 % correct with AI vs 84.5 % without [Dell'Acqua et al. 2023]",
-           "Automation bias: more trust, less critical checking [Lee et al. 2025]",
-           "Time illusion: felt 20 % faster, measured 19 % slower [Becker et al. 2025*]"],
+        O=["Inside the frontier: {+25 % faster, over 40 % higher quality} [Dell'Acqua et al. 2023]",
+           "Weaker performers gain most: {++43 % vs +17 %} [Dell'Acqua et al. 2023]",
+           "AI risk lists scored {+8.6 vs 5.7} for experts [Nyqvist et al. 2024]"],
+        T=["Outside the frontier: {!60–70 % correct with AI vs 84.5 % without} [Dell'Acqua et al. 2023]",
+           "Automation bias: {!more trust, less critical checking} [Lee et al. 2025]",
+           "Time illusion: {!felt 20 % faster, measured 19 % slower} [Becker et al. 2025*]"],
         sources=STAR + ". Own test: 3 runs with gpt-6-sol, 23 Nov 2026.",
         notes=(
             "Our SWOT focuses on the AI implementation. Every point has a source. "
@@ -149,25 +162,27 @@ SLIDES = [
     dict(
         kind="stakeholders", speaker=2,
         title="Stakeholders: power and interest",
+        bar=[("P", "Senior PMs, works council and DPO can block it"),
+             ("S", "Involve them first: rules, works agreement, DPIA")],
         quadrants=[
             ("Manage closely", "high power · high interest", [
-                ("Senior PMs", "fear losing their status as experts"),
-                ("Works council", "no monitoring of employees"),
-                ("Data protection officer", "personal data leaving the company"),
+                ("Senior PMs", "{!fear losing their status as experts}"),
+                ("Works council", "{!no monitoring of employees}"),
+                ("Data protection officer", "{!personal data leaving the company}"),
             ]),
             ("Keep satisfied", "high power · lower interest", [
-                ("Executive sponsor", "expects one-click automation, underestimates training"),
+                ("Executive sponsor", "expects one-click automation, {!underestimates training}"),
                 ("IT security", "API keys, endpoint, logs"),
             ]),
             ("Keep informed", "lower power · high interest", [
-                ("Junior PMs", "eager; gain most, need practice spotting AI errors"),
+                ("Junior PMs", "eager; gain most, {!need practice spotting AI errors}"),
                 ("Team members", "fair assignment, no surveillance"),
             ]),
             ("Monitor", "lower power · lower interest", [
                 ("Customers", "reliable delivery dates"),
             ]),
         ],
-        sources="Power/interest grid; to be linked to lecture 3.1 (stakeholder analysis)",
+        sources="Power/interest grid; positions and concerns are assumptions of our case",
         notes=(
             "Who is affected, and how much influence do they have? We placed the stakeholders on a power and interest grid. "
             "Top left are the groups we must manage closely. Senior project managers have the most influence on whether colleagues use the tool, "
@@ -182,8 +197,10 @@ SLIDES = [
         ),
     ),
     dict(
-        kind="table", speaker=2,
+        kind="resist", speaker=2,
         title="Sources of resistance",
+        bar=[("P", "Fear, distrust, over-trust, skills gap, no time"),
+             ("S", "Answer each with a role, rule, training or budget")],
         head=["Source", "Starting point (Lauer 2021)", "Evidence", "Our response"],
         widths=[2.2, 2.3, 3.9, 3.7],
         rows=[
@@ -214,6 +231,8 @@ SLIDES = [
     dict(
         kind="curve", speaker=2,
         title="Along the change curve",
+        bar=[("P", "Morale drops right after the announcement"),
+             ("S", "One leadership action per phase")],
         phases=[
             ("Shock", "\"The AI will plan instead of me.\"", "Explain why; show what stays the same"),
             ("Rejection", "\"It gets our projects wrong.\"", "Let critics test it in KI-Lab; turn objections into check rules"),
@@ -237,6 +256,8 @@ SLIDES = [
     dict(
         kind="success", speaker=3,
         title="Success factors",
+        bar=[("P", "The human side cannot be programmed"),
+             ("S", "Role models, open communication, clean data")],
         functional=("Functional side", ["Tool, data and own AI endpoint", "Integration into planning and change control", "Planning, implementation, evaluation"]),
         human=("Human side", ["Acceptance of the content", "Conviction that the change is necessary", "Willingness to take part", "Support during implementation"]),
         stats=[
@@ -245,7 +266,7 @@ SLIDES = [
             ("43 %", "Internal communication", "Open about limits and data flows"),
             ("33 %", "Feedback & coaching", "KI-Lab debriefs, not appraisals"),
         ],
-        pmi="45 % vs 29 %: organisations with advanced AI gains prioritise cleaning their project data more often [PMI 2025]",
+        pmi="{+45 % vs 29 %}: organisations with advanced AI gains prioritise {+cleaning their project data} more often [PMI 2025]",
         sources="Stolzenberg & Heberle 2021; Jost 2003 (drivers of corporate culture); PMI 2025",
         notes=(
             "What decides success? Stolzenberg and Heberle separate the functional side from the human side. "
@@ -262,6 +283,8 @@ SLIDES = [
     dict(
         kind="qfd", speaker=3,
         title="QFD: from employee needs to design",
+        bar=[("P", "Employee needs are vague and compete"),
+             ("S", "Top 3: rule check, warnings, approval gate")],
         params=["Approval gate", "Python rule check", "Visible warnings", "KI-Lab training", "Local data, own endpoint", "Explained assignment"],
         reqs=[
             ("Stay in control of decisions", 9, [9, 3, 3, 0, 0, 1]),
@@ -289,6 +312,8 @@ SLIDES = [
     dict(
         kind="roadmap", speaker=3,
         title="Roadmap: Kotter's eight steps and action plan",
+        bar=[("P", "Pilots before data and training lose trust"),
+             ("S", "Data and governance first, training before pilots")],
         kotter=[("1", "Urgency"), ("2", "Guiding team"), ("3", "Vision"), ("4", "Communicate"),
                 ("5", "Empower"), ("6", "Short-term wins"), ("7", "Don't let up"), ("8", "New culture")],
         milestones=[("M1 Foundation · month 1", 0, 4), ("M2 Pilot & training · months 2–3", 4, 6), ("M3 Integration · month 4", 6, 8)],
@@ -319,14 +344,16 @@ SLIDES = [
     dict(
         kind="table", speaker=3,
         title="Communication plan",
+        bar=[("P", "Each group fears something different"),
+             ("S", "One core message, tailored per audience")],
         lead="Core message: \"The agent proposes. Python verifies. You decide.\"",
         head=["Audience", "Key message", "Channel", "When", "Sender"],
         widths=[2.2, 3.9, 2.6, 1.3, 2.1],
         rows=[
             ["All staff", "AI drafts, people decide. Here is why we change.", "Kick-off town hall, FAQ page", "Month 1", "Sponsor with works council"],
             ["Senior PMs", "Your experience becomes the rule set", "Workshops, multiplier role", "Month 1", "Change lead"],
-            ["Junior PMs & teams", "Every assignment is explained; no performance tracking", "Team meetings, live demo", "Months 1–2", "Senior PM multipliers"],
-            ["Works council & DPO", "Data flows, logs and limits disclosed up front", "Formal consultation, works agreement", "Before pilot", "IT lead, DPO"],
+            ["Junior PMs & teams", "Every assignment is explained; {+no performance tracking}", "Team meetings, live demo", "Months 1–2", "Senior PM multipliers"],
+            ["Works council & DPO", "Data flows, logs and limits {+disclosed up front}", "Formal consultation, works agreement", "Before pilot", "IT lead, DPO"],
             ["Management", "Short-term wins and honest limits", "Monthly milestone report", "Months 2–4", "Change lead"],
         ],
         sources="Kotter & Rathgeber 2006 (steps 4 and 6); Stolzenberg & Heberle 2021 (Theses 2 and 4: multipliers, share information)",
@@ -346,10 +373,12 @@ SLIDES = [
     dict(
         kind="training", speaker=4,
         title="Training concept: AI literacy in KI-Lab",
+        bar=[("P", "People over-trust AI and misjudge time saved"),
+             ("S", "Plan by hand vs with AI, then hunt AI errors")],
         stages=[
             ("1", "Framing", "60 min", "Where AI helps and where it fails: the jagged frontier; what the Python check does and does not catch"),
             ("2", "KI-Lab practice", "2 × 25 min", "Same person plans one case by hand and one with AI; raters score both without knowing which is which"),
-            ("3", "Debrief", "30 min", "Compare felt and measured time; review which AI errors were kept"),
+            ("3", "Debrief", "30 min", "Compare {+felt and measured time}; review {+which AI errors were kept}"),
         ],
         hats=[
             ("Dreamer", "Let the agent brainstorm risks and options"),
@@ -374,10 +403,12 @@ SLIDES = [
         image="assets/pm-task.png",
         image_caption="Why this person, what depends on the task, who else could do it. Screenshot of our prototype; UI text translated from German.",
         title="Ethical and legal considerations",
+        bar=[("P", "Personal team data; likely high-risk (AI Act)"),
+             ("S", "Works agreement, DPIA, human oversight")],
         cards=[
-            ("Data privacy (GDPR)", ["Data stored locally; prompts with team data go only to the institution's endpoint", "Legal basis in the works agreement, not consent alone", "Impact assessment (DPIA) before the pilot"]),
-            ("Human oversight", ["Task allocation by skills: likely high-risk (AI Act Annex III 4(b))", "We treat Art. 14 as binding: warnings stay until confirmed", "Reject the proposal or edit the plan by hand"]),
-            ("Fairness, no surveillance", ["Reason, skill level and alternative person for every task", "Usage and KI-Lab data never used for appraisals", "Works agreement (BetrVG § 87 (1) no. 6)"]),
+            ("Data privacy (GDPR)", ["Data stored locally; prompts with team data go only to the institution's endpoint", "Legal basis in the works agreement, not consent alone", "Impact assessment {+(DPIA) before the pilot}"]),
+            ("Human oversight", ["Task allocation by skills: {!likely high-risk} (AI Act Annex III 4(b))", "We treat Art. 14 as binding: warnings stay until confirmed", "Reject the proposal or edit the plan by hand"]),
+            ("Fairness, no surveillance", ["Reason, skill level and alternative person for every task", "Usage and KI-Lab data {+never used for appraisals}", "Works agreement (BetrVG § 87 (1) no. 6)"]),
         ],
         sources="EU AI Act Art. 14, Annex III (2024); GDPR Art. 35, 88; BetrVG § 87; Laux & Ruschemeier 2025*; own prototype PM-Agent. " + STAR,
         notes=(
@@ -395,13 +426,15 @@ SLIDES = [
     dict(
         kind="evaluation", speaker=4,
         title="Evaluation and feedback loops",
+        bar=[("Q", "No participant data yet: does it work?"),
+             ("S", "Planned KPIs with triggers; O6 = adopted AI errors")],
         cycle=["Target vs actual", "Examine deviations", "Correct or revise plan", "Audit, then plan again"],
         head=["KPI", "What it measures", "Trigger"],
         widths=[2.3, 4.0, 2.6],
         rows=[
             ["O1 Time delta", "Planning time with vs without AI (KI-Lab log)", "–"],
             ["O2/O3 Quality", "100-point rubric, two blind raters", "Below manual → review rules"],
-            ["O6 Adopted AI errors", "Errors from the AI draft still in the final plan", "High → critic retraining"],
+            ["{+O6 Adopted AI errors}", "Errors from the AI draft still in the final plan", "High → critic retraining"],
             ["O7 Felt vs measured", "Reflection form vs O1", "Gap → debrief"],
             ["SPI / CPI", "Schedule and cost performance in pilots", "SPI < 0.9 → replan with agent"],
             ["Pulse survey", "Acceptance and trust, monthly, 5 questions", "Drop → adjust communication"],
@@ -432,6 +465,9 @@ SLIDES = [
             ("Measure, then scale", "KI-Lab and pilot KPIs decide the rollout, not enthusiasm."),
         ],
         limits="Limits: fictional company · prototype tested in single runs, no participant data yet · several sources are preprints or were checked only as abstracts",
+        open=["Do trained PMs really catch more AI errors? O6 is not measured yet",
+              "Is skill-based task allocation high-risk under the AI Act? We assume yes; needs legal review",
+              "Are our QFD weights right? They should come from a staff workshop"],
         closing="Thank you. Questions?",
         notes=(
             "To conclude, three messages. "
@@ -440,9 +476,9 @@ SLIDES = [
             "Second, trust by design. We do not ask people to trust the model. Python checks the rules and people make the decisions. "
             "Resistance is answered with new roles for senior PMs, with rules built from their objections, and with training. "
             "Third, measure, then scale. KI-Lab and the pilot KPIs decide whether the company rolls out further. "
-            "We are also clear about our limits. The company is fictional. The prototype was tested in single runs, and we have no participant data yet. "
-            "Some of our sources are preprints or were only checked as abstracts, and we marked them. "
-            "Thank you for your attention. We are happy to take your questions."
+            "Our limits: a fictional company, single test runs, no participant data yet, and some sources checked only as abstracts. "
+            "Three questions stay open: do trained managers catch more AI errors, is the tool high-risk under the AI Act, and are our QFD weights right. "
+            "Thank you. We are happy to take your questions."
         ),
     ),
 ]

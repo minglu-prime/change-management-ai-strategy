@@ -1,5 +1,6 @@
 """Build handout.html and handout.pdf (via headless Edge) from deck.py."""
 import html
+import re
 import subprocess
 from pathlib import Path
 
@@ -11,8 +12,13 @@ EDGE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
 by_kind = {}
 for sl in deck.SLIDES:
     by_kind.setdefault(sl["kind"], sl)
-tables = [sl for sl in deck.SLIDES if sl["kind"] == "table"]
-e = html.escape
+MARK = re.compile(r"\{([!+?])(.+?)\}")
+CLS = {"!": "p", "+": "s", "?": "q"}
+
+
+def e(t):
+    """Escape, then turn slide highlight markup into coloured bold spans."""
+    return MARK.sub(lambda m: f'<b class="{CLS[m.group(1)]}">{m.group(2)}</b>', html.escape(t))
 
 
 def ul(items):
@@ -28,7 +34,7 @@ def tbl(head, rows):
 def build():
     t, need, flow, tobe = by_kind["title"], by_kind["need"], by_kind["flow"], by_kind["tobe"]
     swot, road, ev, qfd, conc = by_kind["swot"], by_kind["roadmap"], by_kind["evaluation"], by_kind["qfd"], by_kind["conclusion"]
-    resist, comms = tables
+    resist, comms = by_kind["resist"], by_kind["table"]
     imp = qfd_importance(qfd)
     ranked = sorted(zip(qfd["params"], imp), key=lambda x: -x[1])
     body = f"""
@@ -60,7 +66,7 @@ for its project managers. The tool is the PM-Agent prototype we built in the IPM
 
 <h2>4. Success factors and design priorities</h2>
 <p>Drivers of corporate culture (Jost 2003) and our action:
-{'; '.join(f"<b>{e(n)}</b> {e(l.lower())}: {e(a)}" for n, l, a in by_kind['success']['stats'])}.</p>
+{'; '.join(f"<b>{e(n)}</b> {e(label.lower())}: {e(a)}" for n, label, a in by_kind['success']['stats'])}.</p>
 <p>QFD importance (weight × relation; weights are our proposal):
 {', '.join(f"{e(p)} {v}" for p, v in ranked)}.</p>
 
@@ -81,6 +87,7 @@ for its project managers. The tool is the PM-Agent prototype we built in the IPM
 <h2>8. Conclusion and limits</h2>
 {ul([f"{h}: {b}" for h, b in conc['points']])}
 <p class="note">{e(conc['limits'])}.</p>
+<p><b class="q">Open questions:</b></p>{ul(conc['open'])}
 
 <h2>References</h2>
 <ol class="refs">{''.join(f"<li>{e(r)}</li>" for r in deck.REFERENCES)}</ol>
@@ -101,6 +108,7 @@ tr:nth-child(even) td { background: #F3F8F5; }
 .swot > div { background: #E3EFE9; border-radius: 6px; padding: 6px 8px; page-break-inside: avoid; }
 .swot ul, ul { margin: 2px 0; padding-left: 16px; }
 .note { color: #9C5B22; font-weight: 600; }
+.p { color: #B42318; } .s { color: #23654C; } .q { color: #1F5AA6; }
 .refs { font-size: 8.5pt; padding-left: 18px; }
 """
     out = HERE / "handout.html"
