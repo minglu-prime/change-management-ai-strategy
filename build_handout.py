@@ -43,12 +43,18 @@ def build():
   <p class="sub">{e(t['subtitle'])}</p>
   <p class="meta">{e(t['meta'])} · {e(' · '.join(deck.TEAM))}</p>
   <p class="motto">{e(t['motto'])}</p>
+  <p><b>Research question:</b> {e(t['question'])}<br><b>Method:</b> {e(t['method'])}</p>
 </header>
+
+<h2>At a glance: problem and answer per slide</h2>
+<div class="glance">{tbl(["#", "Slide", "Problem / open question", "Our answer"],
+     [[str(n), sl['title'], ("{!" if sl['bar'][0][0] == "P" else "{?") + sl['bar'][0][1] + "}", sl['bar'][1][1]]
+      for n, sl in enumerate(deck.SLIDES, 1) if sl.get('bar')])}</div>
 
 <h2>1. Case and current process</h2>
 <p>A fictional mid-sized engineering company (about 50 people in projects) introduces an AI planning assistant
 for its project managers. The tool is the PM-Agent prototype we built in the IPM module. We choose
-<b>evolutionary</b> change: {e(need['chosen'][1])}</p>
+<b>evolutionary</b> change: {e(need['chosen'][1][0].lower() + need['chosen'][1][1:])}</p>
 {tbl(["Step today", "Pain point (case assumption)", "Where AI helps"], [[h, p, a] for h, _, p, a in flow['steps']])}
 <p><b>To-be:</b> the agent drafts, Python checks rules and arithmetic, the project manager decides on a computed diff.
 {e(tobe['caption'])}</p>
@@ -82,7 +88,7 @@ for its project managers. The tool is the PM-Agent prototype we built in the IPM
 {tbl(["Stage", "Duration", "Content"], [[f"{n} {h}", d, c] for n, h, d, c in by_kind['training']['stages']])}
 <div class="swot">{''.join(f"<div><h3>{e(h)}</h3>{ul(i)}</div>" for h, i in by_kind['ethics']['cards'])}</div>
 {tbl(ev['head'], ev['rows'])}
-<p class="note">{e(ev['caption'])}</p>
+<p><b class="q">{e(ev['caption'])}</b></p>
 
 <h2>8. Conclusion and limits</h2>
 {ul([f"{h}: {b}" for h, b in conc['points']])}
@@ -108,6 +114,7 @@ tr:nth-child(even) td { background: #F3F8F5; }
 .swot > div { background: #E3EFE9; border-radius: 6px; padding: 6px 8px; page-break-inside: avoid; }
 .swot ul, ul { margin: 2px 0; padding-left: 16px; }
 .note { color: #9C5B22; font-weight: 600; }
+.glance td, .glance th { font-size: 9pt; padding: 1px 6px; }
 .p { color: #B42318; } .s { color: #23654C; } .q { color: #1F5AA6; }
 .refs { font-size: 8.5pt; padding-left: 18px; }
 """
